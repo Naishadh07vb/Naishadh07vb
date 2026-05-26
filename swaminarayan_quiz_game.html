@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>શ્રી સ્વામિનારાયણ ભગવાન ક્વિઝ - અનલિમિટેડ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mukta+Vaani:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #e65100;
+            --secondary-color: #ffb74d;
+            --bg-color: #fff8e1;
+            --text-color: #3e2723;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --correct-color: #4caf50;
+            --incorrect-color: #f44336;
+            --ai-color: #673ab7; 
+            --shadow: 0 8px 32px rgba(230, 81, 0, 0.15);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Mukta Vaani', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 183, 77, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(230, 81, 0, 0.1) 0%, transparent 20%);
+            color: var(--text-color);
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; padding: 20px; overflow-x: hidden;
+        }
+
+        .bg-ornament { position: fixed; z-index: -1; opacity: 0.05; pointer-events: none; }
+        .ornament-top { top: -50px; left: -50px; width: 300px; height: 300px; transform: rotate(-15deg); }
+        .ornament-bottom { bottom: -50px; right: -50px; width: 300px; height: 300px; transform: rotate(165deg); }
+
+        .container {
+            background-color: var(--card-bg); border-radius: 24px; box-shadow: var(--shadow);
+            padding: 40px; width: 100%; max-width: 650px; text-align: center;
+            position: relative; backdrop-filter: blur(10px); border: 2px solid rgba(230, 81, 0, 0.1);
+            animation: slideUp 0.6s ease-out; max-height: 90vh; overflow-y: auto;
+        }
+
+        .container::-webkit-scrollbar { width: 8px; }
+        .container::-webkit-scrollbar-track { background: rgba(255, 183, 77, 0.1); border-radius: 10px; }
+        .container::-webkit-scrollbar-thumb { background: var(--secondary-color); border-radius: 10px; }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .header { margin-bottom: 25px; position: relative; }
+        .header-svg { width: 70px; height: 70px; margin: 0 auto 10px; fill: var(--primary-color); }
+        h1 { color: var(--primary-color); font-size: 2em; margin-bottom: 5px; text-shadow: 1px 1px 2px rgba(0,0,0,0.1); line-height: 1.2; }
+        .subtitle { font-size: 1.05em; color: #6d4c41; margin-bottom: 15px; }
+
+        .chapter-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 20px;
+        }
+        
+        .chapter-card {
+            background: white; border: 2px solid rgba(255, 183, 77, 0.4); border-radius: 16px;
+            padding: 20px 15px; cursor: pointer; transition: all 0.3s ease;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        
+        .chapter-card:hover {
+            transform: translateY(-5px); border-color: var(--primary-color);
+            box-shadow: 0 8px 20px rgba(230, 81, 0, 0.15); background: rgba(255, 183, 77, 0.05);
+        }
+        
+        .chapter-icon { font-size: 2em; color: var(--primary-color); }
+        .chapter-title { font-weight: 600; font-size: 1.2em; color: var(--text-color); }
+        .chapter-desc { font-size: 0.9em; color: #795548; }
+
+        #loading-screen { display: none; flex-direction: column; align-items: center; justify-content: center; padding: 40px 0; }
+        .spinner-icon { font-size: 4em; color: var(--primary-color); animation: slowSpin 3s linear infinite; margin-bottom: 20px; }
+        @keyframes slowSpin { 100% { transform: rotate(360deg); } }
+        .loading-text { font-size: 1.3em; font-weight: 600; color: var(--primary-color); margin-bottom: 10px; }
+        .loading-subtext { font-size: 1em; color: #6d4c41; }
+        .ai-badge { display: inline-block; background: var(--ai-color); color: white; padding: 3px 8px; border-radius: 12px; font-size: 0.7em; vertical-align: middle; margin-left: 5px; }
+
+        .status-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; padding: 10px 20px;
+            background-color: rgba(255, 183, 77, 0.2); border-radius: 12px; font-weight: 600;
+        }
+
+        #question-container { margin-bottom: 25px; min-height: 80px; display: flex; align-items: center; justify-content: center; }
+        #question { font-size: 1.3em; font-weight: 600; line-height: 1.4; }
+
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 25px; }
+
+        .option-btn {
+            background-color: white; border: 2px solid var(--secondary-color); border-radius: 12px;
+            padding: 12px 18px; font-size: 1.1em; font-family: inherit; color: var(--text-color);
+            cursor: pointer; transition: all 0.3s ease; text-align: left; display: flex; align-items: center;
+        }
+        .option-btn span.letter {
+            display: inline-block; width: 30px; height: 30px; background-color: rgba(255, 183, 77, 0.3);
+            border-radius: 50%; text-align: center; line-height: 30px; margin-right: 15px;
+            font-weight: bold; color: var(--primary-color); flex-shrink: 0; transition: all 0.3s ease;
+        }
+        .option-btn:hover:not(:disabled) { background-color: rgba(255, 183, 77, 0.1); transform: translateY(-2px); }
+        .option-btn.correct { background-color: rgba(76, 175, 80, 0.1); border-color: var(--correct-color); color: #2e7d32; }
+        .option-btn.correct span.letter { background-color: var(--correct-color); color: white; }
+        .option-btn.wrong { background-color: rgba(244, 67, 54, 0.1); border-color: var(--incorrect-color); color: #c62828; }
+        .option-btn.wrong span.letter { background-color: var(--incorrect-color); color: white; }
+        .option-btn:disabled { cursor: not-allowed; opacity: 0.8; }
+
+        .controls { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+        .btn {
+            background: linear-gradient(135deg, var(--primary-color), #f57c00);
+            color: white; border: none; padding: 12px 25px; border-radius: 25px;
+            font-size: 1.05em; font-weight: 600; cursor: pointer; transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(230, 81, 0, 0.3); font-family: inherit; display: flex; align-items: center; gap: 8px;
+        }
+        .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(230, 81, 0, 0.4); }
+        .btn.hide { display: none; }
+        .btn-ai { background: linear-gradient(135deg, #7e57c2, #5e35b1); box-shadow: 0 4px 15px rgba(103, 58, 183, 0.3); }
+        .btn-ai:hover:not(:disabled) { box-shadow: 0 6px 20px rgba(103, 58, 183, 0.4); }
+        .btn:disabled { opacity: 0.7; cursor: not-allowed; }
+        .btn-outline { background: transparent; color: var(--primary-color); border: 2px solid var(--primary-color); box-shadow: none; }
+        .btn-outline:hover:not(:disabled) { background: rgba(230, 81, 0, 0.1); transform: translateY(-2px); }
+
+        #ai-explanation-box {
+            display: none; background-color: rgba(103, 58, 183, 0.05); border: 2px solid rgba(103, 58, 183, 0.3);
+            border-radius: 12px; padding: 15px; margin-bottom: 20px; text-align: left; font-size: 1em; color: #311b92; animation: fadeIn 0.4s ease;
+        }
+        #ai-explanation-box h4 { color: var(--ai-color); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        
+        .loading-spinner {
+            display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%; border-top-color: white; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        #result-container { display: none; flex-direction: column; align-items: center; animation: fadeIn 0.5s ease; }
+        .score-circle {
+            width: 140px; height: 140px; border-radius: 50%; border: 8px solid var(--secondary-color);
+            display: flex; justify-content: center; align-items: center; font-size: 2.5em; font-weight: bold;
+            color: var(--primary-color); margin: 20px auto; box-shadow: inset 0 0 20px rgba(230, 81, 0, 0.1);
+        }
+        .result-message { font-size: 1.2em; margin-bottom: 20px; color: #5d4037; }
+        
+        .global-error { color: #c62828; background: #ffebee; padding: 10px; border-radius: 8px; margin-top: 15px; display: none; }
+        .audio-toggle { position: absolute; top: 20px; right: 20px; background: none; border: none; color: var(--primary-color); font-size: 1.5em; cursor: pointer; z-index: 10; }
+
+        @media (max-width: 480px) {
+            .container { padding: 25px 15px; }
+            h1 { font-size: 1.6em; }
+            .chapter-grid { grid-template-columns: 1fr; }
+            .controls { flex-direction: column; width: 100%; }
+            .btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <svg class="bg-ornament ornament-top" viewBox="0 0 100 100">
+        <path fill="var(--primary-color)" d="M50,0 C50,25 75,50 100,50 C75,50 50,75 50,100 C50,75 25,50 0,50 C25,50 50,25 50,0 Z"/>
+        <circle cx="50" cy="50" r="10" fill="var(--primary-color)"/>
+    </svg>
+    <svg class="bg-ornament ornament-bottom" viewBox="0 0 100 100">
+        <path fill="var(--primary-color)" d="M50,0 C50,25 75,50 100,50 C75,50 50,75 50,100 C50,75 25,50 0,50 C25,50 50,25 50,0 Z"/>
+        <circle cx="50" cy="50" r="10" fill="var(--primary-color)"/>
+    </svg>
+
+    <div class="container">
+        <button class="audio-toggle" id="audio-btn" aria-label="Toggle Sound">
+            <i class="fas fa-volume-mute"></i>
+        </button>
+
+        <div id="start-screen">
+            <div class="header">
+                <svg class="header-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M 35 20 C 35 60, 45 80, 50 80 C 55 80, 65 60, 65 20 L 75 20 C 75 65, 60 90, 50 90 C 40 90, 25 65, 25 20 Z" fill="#ff9800"/>
+                    <circle cx="50" cy="65" r="8" fill="#d32f2f"/>
+                </svg>
+                <h1>સ્વામિનારાયણ ક્વિઝ <span class="ai-badge">AI Unlimited</span></h1>
+                <p class="subtitle">અનલિમિટેડ પ્રશ્નો માટે નીચેમાંથી કોઈ એક અધ્યાય પસંદ કરો</p>
+            </div>
+            
+            <div class="chapter-grid" id="chapter-grid">
+                <!-- Chapters injected via JS -->
+            </div>
+            <div class="global-error" id="start-error-message"></div>
+        </div>
+
+        <div id="loading-screen">
+            <i class="fas fa-dharmachakra spinner-icon"></i>
+            <h2 class="loading-text">AI પ્રશ્નો બનાવી રહ્યું છે...</h2>
+            <p class="loading-subtext">અધ્યાય: <strong id="loading-chapter-name"></strong></p>
+            <p class="loading-subtext" style="font-size: 0.9em; margin-top: 10px; opacity: 0.7;">(આમાં ૫ થી ૧૦ સેકન્ડ લાગી શકે છે)</p>
+        </div>
+
+        <div id="quiz-screen" style="display: none;">
+            <div class="status-bar">
+                <span id="question-counter">પ્રશ્ન: 1/10</span>
+                <span id="current-chapter-display" style="color: var(--primary-color);"></span>
+                <span id="score-display">સ્કોર: 0</span>
+            </div>
+            
+            <div id="question-container">
+                <h2 id="question">પ્રશ્ન અહી આવશે</h2>
+            </div>
+
+            <div class="options-grid" id="options"></div>
+            
+            <div id="ai-explanation-box">
+                <h4><i class="fas fa-robot"></i> ✨ AI સમજૂતી</h4>
+                <p id="ai-explanation-text">લોડ થઈ રહ્યું છે...</p>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-ai hide" id="explain-btn">✨ જવાબ સમજાવો</button>
+                <button class="btn hide" id="next-btn">આગળનો પ્રશ્ન <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+
+        <div id="result-container">
+            <div class="header" style="margin-bottom: 10px;">
+                <h1 style="font-size: 1.8em;">અધ્યાય પૂર્ણ!</h1>
+                <p class="subtitle" id="result-chapter-name"></p>
+            </div>
+            <div class="score-circle">
+                <span id="final-score">0</span>
+            </div>
+            <p class="result-message" id="result-text">સંદેશ</p>
+            
+            <div class="controls" style="margin-top: 15px;">
+                <button class="btn btn-ai" id="generate-more-btn">
+                    <i class="fas fa-magic"></i> આ અધ્યાયના નવા પ્રશ્નો (AI)
+                </button>
+                <button class="btn btn-outline" id="home-btn">
+                    <i class="fas fa-home"></i> અન્ય અધ્યાય પસંદ કરો
+                </button>
+            </div>
+            <div class="global-error" id="result-error-message"></div>
+        </div>
+
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script>
+        // API Configuration
+        const apiKey = ""; 
+        const MODEL_NAME = "gemini-2.5-flash-preview-09-2025";
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${apiKey}`;
+
+        // Chapters Definition
+        const chaptersData = [
+            { 
+                id: 'childhood', 
+                title: 'બાળપણ અને વનવિચરણ', 
+                icon: 'fa-shoe-prints', 
+                desc: 'ઘનશ્યામ મહારાજ અને નીલકંઠ વર્ણીના ચરિત્રો',
+                prompt: 'Bhagwan Swaminarayan childhood (Ghanshyam Pande), birth in Chhapaiya, parents Dharmadev and Bhaktimata, miracles in childhood, and his 7-year pilgrimage across India as Nilkanth Varni.' 
+            },
+            { 
+                id: 'diksha', 
+                title: 'રામાનંદ સ્વામી અને દીક્ષા', 
+                icon: 'fa-om', 
+                desc: 'ઉદ્ધવ સંપ્રદાય અને મહામંત્ર',
+                prompt: 'Nilkanth Varni meeting Ramanand Swami in Piplana, taking diksha, getting names Sahajanand Swami and Narayanmuni, receiving the Swaminarayan mahamantra, and becoming head of Uddhav Sampraday.' 
+            },
+            { 
+                id: 'scriptures', 
+                title: 'મંદિરો અને શાસ્ત્રો', 
+                icon: 'fa-book-open', 
+                desc: 'વચનામૃત, શિક્ષાપત્રી અને ૬ ધામ',
+                prompt: 'Swaminarayan Hindu scriptures like Vachanamrut, Shikshapatri, Bhaktachintamani, and the construction of the original 6 mandirs (Ahmedabad, Bhuj, Vadtal, Dholera, Junagadh, Gadhada).' 
+            },
+            { 
+                id: 'devotees', 
+                title: 'પરમહંસો અને ભક્તો', 
+                icon: 'fa-users', 
+                desc: 'નંદ સંતો અને હરિભક્તોના પ્રસંગો',
+                prompt: 'The 500 Paramhansas (like Muktanand Swami, Gunatitanand Swami, Brahmanand Swami, Premanand Swami) and great householder devotees (like Dada Khachar, Joban Pagi, Sura Khachar, Parvatbhai).' 
+            },
+            { 
+                id: 'general', 
+                title: 'સામાન્ય જ્ઞાન', 
+                icon: 'fa-star', 
+                desc: 'સિદ્ધાંતો, ઉત્સવો અને અક્ષરધામ',
+                prompt: 'General knowledge about Swaminarayan Sampraday philosophy (Akshar Purushottam Darshan/Vishishtadvaita), Akshardham, major festivals, and daily rituals (puja, tilak chandlo).' 
+            }
+        ];
+
+        let currentChapter = null;
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let soundEnabled = false;
+        
+        // Track history to make it truly "Unlimited" without repetition
+        let chapterHistory = {
+            childhood: [], diksha: [], scriptures: [], devotees: [], general: []
+        };
+
+        // Fallback questions just in case API fails
+        const fallbackQuestions = [
+            { question: "ભગવાન સ્વામિનારાયણનો જન્મ ક્યાં થયો હતો?", options: ["ગઢડા", "છપૈયા", "વડતાલ", "અમદાવાદ"], answer: 1 },
+            { question: "ભગવાન સ્વામિનારાયણના બાળપણનું નામ શું હતું?", options: ["નીલકંઠ", "સહજાનંદ", "ઘનશ્યામ", "નારાયણ"], answer: 2 },
+            { question: "સ્વામિનારાયણ ભગવાને કયો મુખ્ય ગ્રંથ લખ્યો છે?", options: ["ગીતા", "વચનામૃત", "શિક્ષાપત્રી", "રામાયણ"], answer: 2 },
+            { question: "સ્વામિનારાયણ મહામંત્ર કોણે આપ્યો?", options: ["રામાનંદ સ્વામી", "સહજાનંદ સ્વામી", "મુક્તાનંદ સ્વામી", "ગુણાતીતાનંદ સ્વામી"], answer: 1 },
+            { question: "ભગવાન સ્વામિનારાયણ કયા ગામમાં સૌથી વધુ સમય રહ્યા હતા?", options: ["ગઢડા", "વડતાલ", "ભુજ", "ધોલેરા"], answer: 0 }
+        ];
+
+        // DOM Elements
+        const screens = {
+            start: document.getElementById('start-screen'),
+            loading: document.getElementById('loading-screen'),
+            quiz: document.getElementById('quiz-screen'),
+            result: document.getElementById('result-container')
+        };
+        
+        const chapterGrid = document.getElementById('chapter-grid');
+        const loadingChapterName = document.getElementById('loading-chapter-name');
+        
+        const questionEl = document.getElementById('question');
+        const optionsContainer = document.getElementById('options');
+        const nextBtn = document.getElementById('next-btn');
+        const explainBtn = document.getElementById('explain-btn');
+        const generateMoreBtn = document.getElementById('generate-more-btn');
+        const homeBtn = document.getElementById('home-btn');
+        
+        const aiExplanationBox = document.getElementById('ai-explanation-box');
+        const aiExplanationText = document.getElementById('ai-explanation-text');
+        
+        const uiText = {
+            counter: document.getElementById('question-counter'),
+            score: document.getElementById('score-display'),
+            chapterDisplay: document.getElementById('current-chapter-display'),
+            finalScore: document.getElementById('final-score'),
+            resultMsg: document.getElementById('result-text'),
+            resultChapterName: document.getElementById('result-chapter-name')
+        };
+        
+        const errors = {
+            start: document.getElementById('start-error-message'),
+            result: document.getElementById('result-error-message')
+        };
+
+        const audioBtn = document.getElementById('audio-btn');
+
+        const correctSynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "triangle" }, envelope: { attack: 0.01, decay: 0.1, sustain: 0.3, release: 1 } }).toDestination();
+        const wrongSynth = new Tone.MembraneSynth({ pitchDecay: 0.2, octaves: 1.2, oscillator: { type: "square" }, envelope: { attack: 0.001, decay: 0.4, sustain: 0.01, release: 1.4 } }).toDestination();
+        const completeSynth = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "sine" }, envelope: { attack: 0.1, decay: 0.2, sustain: 0.5, release: 2 } }).toDestination();
+
+        function playSound(type) {
+            if (!soundEnabled || Tone.context.state !== 'running') return;
+            const now = Tone.now();
+            switch(type) {
+                case 'correct':
+                    correctSynth.triggerAttackRelease("C5", "8n", now);
+                    correctSynth.triggerAttackRelease("E5", "8n", now + 0.1);
+                    correctSynth.triggerAttackRelease("G5", "4n", now + 0.2);
+                    break;
+                case 'wrong': wrongSynth.triggerAttackRelease("G2", "8n"); break;
+                case 'complete':
+                    completeSynth.triggerAttackRelease(["C4", "E4", "G4"], "4n", now);
+                    completeSynth.triggerAttackRelease(["F4", "A4", "C5"], "4n", now + 0.4);
+                    completeSynth.triggerAttackRelease(["G4", "B4", "D5"], "4n", now + 0.8);
+                    completeSynth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "2n", now + 1.2);
+                    break;
+            }
+        }
+
+        function showScreen(screenName) {
+            Object.values(screens).forEach(s => s.style.display = 'none');
+            screens[screenName].style.display = screenName === 'result' ? 'flex' : (screenName === 'loading' ? 'flex' : 'block');
+        }
+
+        function initApp() {
+            // Render Chapter Cards
+            chapterGrid.innerHTML = '';
+            chaptersData.forEach(chapter => {
+                const card = document.createElement('div');
+                card.className = 'chapter-card';
+                card.innerHTML = `
+                    <i class="fas ${chapter.icon} chapter-icon"></i>
+                    <div class="chapter-title">${chapter.title}</div>
+                    <div class="chapter-desc">${chapter.desc}</div>
+                `;
+                card.onclick = () => selectChapter(chapter);
+                chapterGrid.appendChild(card);
+            });
+            showScreen('start');
+        }
+
+        async function fetchWithRetry(payload, maxRetries = 3) {
+            const delays = [2000, 4000, 8000];
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(API_URL, {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+                    return await response.json();
+                } catch (error) {
+                    if (i === maxRetries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delays[i]));
+                }
+            }
+        }
+
+        async function selectChapter(chapter) {
+            if (Tone.context.state !== 'running') Tone.context.resume();
+            currentChapter = chapter;
+            loadingChapterName.innerText = chapter.title;
+            uiText.chapterDisplay.innerText = chapter.title;
+            uiText.resultChapterName.innerText = `અધ્યાય: ${chapter.title}`;
+            errors.start.style.display = 'none';
+            errors.result.style.display = 'none';
+            
+            showScreen('loading');
+            await fetchChapterQuestions();
+        }
+
+        async function fetchChapterQuestions() {
+            // Fetch history to avoid repetition
+            const recentQs = chapterHistory[currentChapter.id].slice(-15).join(" | ");
+            const avoidPrompt = recentQs ? `કૃપા કરીને આ પ્રશ્નોનું પુનરાવર્તન કરશો નહીં: [${recentQs}]` : "";
+
+            const prompt = `સ્વામિનારાયણ સંપ્રદાયના નીચેના વિષય પર 10 નવા બહુવિકલ્પી પ્રશ્નો બનાવો.
+            વિષય/Topic: "${currentChapter.prompt}"
+            ભાષા: ગુજરાતી. મુશ્કેલી સ્તર: મધ્યમ થી કઠિન.
+            ${avoidPrompt}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                question: { type: "STRING", description: "Gujarati question text" },
+                                options: { type: "ARRAY", items: { type: "STRING" }, description: "Exactly 4 options in Gujarati" },
+                                answer: { type: "INTEGER", description: "Index of correct option (0-3)" }
+                            },
+                            required: ["question", "options", "answer"]
+                        }
+                    }
+                }
+            };
+
+            try {
+                const result = await fetchWithRetry(payload);
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!jsonText) throw new Error("No API response");
+                
+                const newQuestions = JSON.parse(jsonText);
+                if(newQuestions && newQuestions.length > 0) {
+                    // Save to history
+                    newQuestions.forEach(q => chapterHistory[currentChapter.id].push(q.question));
+                    currentQuestions = newQuestions;
+                    startQuizRound();
+                } else { throw new Error("Invalid format"); }
+            } catch (error) {
+                console.error("AI Generation failed, using fallback:", error);
+                // Fallback to offline mode
+                currentQuestions = [...fallbackQuestions].sort(() => 0.5 - Math.random()).slice(0, 5);
+                startQuizRound();
+                
+                // Show brief error notification inside quiz
+                uiText.chapterDisplay.innerText += " (ઓફલાઇન મોડ)";
+            }
+        }
+
+        async function handleExplainClick() {
+            explainBtn.disabled = true;
+            const originalText = explainBtn.innerHTML;
+            explainBtn.innerHTML = '<span class="loading-spinner"></span> વિચારું છું...';
+            
+            aiExplanationBox.style.display = 'block';
+            aiExplanationText.innerText = 'AI જવાબ શોધી રહ્યું છે...';
+            
+            const q = currentQuestions[currentQuestionIndex];
+            const prompt = `સ્વામિનારાયણ સંપ્રદાય નિષ્ણાત તરીકે:
+            પ્રશ્ન: "${q.question}"
+            સાચો જવાબ: "${q.options[q.answer]}"
+            ગુજરાતીમાં ૨-૩ વાક્યોમાં સમજાવો કે આ જવાબ શા માટે સાચો છે અને તેનો સંદર્ભ શું છે.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: "You are an expert in Swaminarayan history. Respond in Gujarati." }] }
+            };
+
+            try {
+                const result = await fetchWithRetry(payload, 1);
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (text) {
+                    aiExplanationText.innerText = text;
+                    explainBtn.style.display = 'none';
+                } else throw new Error("Empty");
+            } catch (error) {
+                aiExplanationText.innerText = "માફ કરશો, અત્યારે સમજૂતી પ્રાપ્ત થઈ શકી નથી.";
+                explainBtn.disabled = false;
+                explainBtn.innerHTML = originalText;
+            }
+        }
+
+        function startQuizRound() {
+            currentQuestionIndex = 0; score = 0;
+            showScreen('quiz');
+            updateScoreDisplay();
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            let q = currentQuestions[currentQuestionIndex];
+            uiText.counter.innerText = `પ્રશ્ન: ${currentQuestionIndex + 1}/${currentQuestions.length}`;
+            questionEl.innerText = q.question;
+
+            const letters = ['ક', 'ખ', 'ગ', 'ઘ'];
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<span class="letter">${letters[index]}</span>${opt}`;
+                btn.dataset.index = index;
+                btn.onclick = selectAnswer;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function resetState() {
+            nextBtn.classList.add('hide');
+            explainBtn.classList.add('hide');
+            explainBtn.style.display = ''; explainBtn.disabled = false;
+            explainBtn.innerHTML = '✨ જવાબ સમજાવો';
+            aiExplanationBox.style.display = 'none';
+            optionsContainer.innerHTML = '';
+        }
+
+        function selectAnswer(e) {
+            const selectedBtn = e.target.closest('.option-btn');
+            if (!selectedBtn) return;
+
+            const selectedIdx = parseInt(selectedBtn.dataset.index);
+            const correctIdx = currentQuestions[currentQuestionIndex].answer;
+            const isCorrect = selectedIdx === correctIdx;
+
+            Array.from(optionsContainer.children).forEach(btn => {
+                btn.disabled = true;
+                if (parseInt(btn.dataset.index) === correctIdx) btn.classList.add('correct');
+            });
+
+            if (isCorrect) {
+                selectedBtn.classList.add('correct'); score += 10; playSound('correct');
+            } else {
+                selectedBtn.classList.add('wrong'); playSound('wrong');
+            }
+            
+            updateScoreDisplay();
+            nextBtn.classList.remove('hide');
+            explainBtn.classList.remove('hide');
+        }
+
+        function updateScoreDisplay() { uiText.score.innerText = `સ્કોર: ${score}`; }
+
+        function handleNextButton() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < currentQuestions.length) showQuestion();
+            else showResult();
+        }
+
+        function showResult() {
+            showScreen('result');
+            playSound('complete');
+
+            const max = currentQuestions.length * 10;
+            uiText.finalScore.innerText = `${score}/${max}`;
+
+            let pct = (score / max) * 100;
+            let msg = pct === 100 ? "અદભુત! તમને સંપૂર્ણ જ્ઞાન છે. જય સ્વામિનારાયણ!" :
+                      pct >= 70 ? "ખૂબ સરસ! તમારું જ્ઞાન ઘણું સારું છે. જય સ્વામિનારાયણ!" :
+                      pct >= 40 ? "સારો પ્રયાસ! થોડું વધુ વાંચન કરવાથી વધુ જાણી શકાશે." :
+                      "તમારે ભગવાન સ્વામિનારાયણના ચરિત્રો વધુ સાંભળવા જોઈએ.";
+            uiText.resultMsg.innerText = msg;
+        }
+
+        audioBtn.onclick = async () => {
+            if (Tone.context.state !== 'running') await Tone.start();
+            soundEnabled = !soundEnabled;
+            audioBtn.innerHTML = soundEnabled ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
+            audioBtn.style.color = soundEnabled ? '#4caf50' : 'var(--primary-color)';
+        };
+
+        nextBtn.onclick = handleNextButton;
+        explainBtn.onclick = handleExplainClick;
+        homeBtn.onclick = initApp; // Go back to chapters
+        
+        generateMoreBtn.onclick = async () => {
+            generateMoreBtn.disabled = true;
+            generateMoreBtn.innerHTML = '<span class="loading-spinner"></span> લોડ થઈ રહ્યું છે...';
+            await selectChapter(currentChapter);
+            generateMoreBtn.disabled = false;
+            generateMoreBtn.innerHTML = '<i class="fas fa-magic"></i> આ અધ્યાયના નવા પ્રશ્નો (AI)';
+        };
+
+        // Start App
+        initApp();
+
+    </script>
+</body>
+</html>
